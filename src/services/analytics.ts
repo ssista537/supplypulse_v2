@@ -58,7 +58,8 @@ export function enrichPOs(pos: PurchaseOrder[], shipments: Shipment[]): Enriched
     const qtyBasis = delivered && received > 0 ? received : Number(po.quantity);
     const landed = (Number(po.unit_cost) * Number(po.quantity) + extras) / (qtyBasis || 1);
 
-    const stats = supplierSku.get(`${po.supplier}::${po.sku}`) ?? supplier.get(po.supplier);
+    const skuStats = supplierSku.get(`${po.supplier}::${po.sku}`);
+    const stats = skuStats && skuStats.n >= 2 ? skuStats : supplier.get(po.supplier);
     const predLT = stats && stats.n >= 2 ? Math.round(stats.p50) : undefined;
 
     let risk: RiskStatus = 'On track';
